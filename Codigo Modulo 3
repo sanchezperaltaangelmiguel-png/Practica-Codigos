@@ -1,0 +1,60 @@
+const tareas = [
+  { titulo: "Comprar café", prioridad: "alta", estado: "pendiente" },
+  { titulo: "Preparar el informe", prioridad: "media", estado: "pendiente" },
+];
+
+function esTituloValido(titulo) {
+  return typeof titulo === "string" && titulo.length >= 3 && titulo.length <= 80;
+}
+
+function crearTarea(titulo, prioridad) {
+  if (!esTituloValido(titulo)) {
+    console.log("Título no válido");
+    return false;
+  }
+
+  tareas.push({ titulo: titulo, prioridad: prioridad, estado: "pendiente" });
+  return true;
+}
+
+function contarPendientes() {
+  return tareas.filter((tarea) => tarea.estado === "pendiente").length;
+}
+
+function listar() {
+  for (const tarea of tareas) {
+    console.log(`${tarea.titulo} (${tarea.prioridad}) - ${tarea.estado}`);
+  }
+}
+
+const formulario = document.querySelector("form");
+const listaTareas = document.querySelector("main section ul");
+const campoTitulo = document.getElementById("titulo");
+const campoPrioridad = document.getElementById("prioridad");
+
+if (!formulario || !listaTareas || !campoTitulo || !campoPrioridad) {
+  throw new Error("No se encontraron los elementos necesarios para el panel de tareas.");
+}
+
+formulario.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+
+  const titulo = campoTitulo.value;
+  const prioridad = campoPrioridad.value;
+
+  if (!crearTarea(titulo, prioridad)) {
+    return;
+  }
+
+  const elementoTarea = document.createElement("li");
+  elementoTarea.append(document.createTextNode(titulo));
+
+  const insigniaPrioridad = document.createElement("span");
+  insigniaPrioridad.className = "badge-prioridad";
+  insigniaPrioridad.textContent = prioridad;
+  elementoTarea.append(insigniaPrioridad);
+
+  listaTareas.append(elementoTarea);
+  formulario.reset();
+  campoTitulo.focus();
+});
